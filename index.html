@@ -311,27 +311,12 @@
   .navrow { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; }
   @media (max-width: 860px) {
     .app { display: block; }
-    .rail {
-      position: sticky;
-      top: 0;
-      z-index: 6;
-      height: auto;
-      display: flex;
-      gap: 6px;
-      overflow: auto;
-      padding: 10px;
-    }
-    .brand { display: none; }
-    .rail button {
-      width: auto;
-      grid-template-columns: auto auto;
-      white-space: nowrap;
-      padding: 6px 10px;
-    }
+    .rail { display: none; }
     .top { flex-wrap: wrap; padding: 12px; }
-    .tools { width: 100%; margin-left: 0; }
-    .tools input { flex: 1; width: auto; }
-    .search { flex: 1; }
+    .tools { width: 100%; margin-left: 0; min-width: 0; }
+    .tools select { flex: 1 1 0; width: 0; min-width: 0; }
+    .tools input { width: 100%; min-width: 0; }
+    .search { flex: 0 1 42%; min-width: 0; }
     .hits { width: min(340px, 86vw); }
     .view { padding: 18px 14px 48px; }
     .piece { grid-template-columns: 42px 1fr; }
@@ -567,7 +552,7 @@ function renderTop(state) {
 }
 function renderHome() {
   view.innerHTML =
-    '<p class="lead">按课名选课。第 20 课「昆蟲夥伴」清单里没有曲子。左侧或上方都可以直接跳到任意一课。</p>' +
+    '<p class="lead">按课名选课。第 20 课「昆蟲夥伴」清单里没有曲子。用上方的菜单可以跳到任意一课。</p>' +
     '<div class="grid">' +
     lessons.map((l) =>
       '<button class="card" type="button" data-go="' + l.id + '"' + (l.form ? ' style="--tone:' + tone[l.form] + '"' : "") + ">" +
