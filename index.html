@@ -569,10 +569,10 @@ function renderPiece(lesson, piece) {
   const nb = neighbors(lesson, piece);
   const play = autoplay ? "&autoplay=1" : "";
   autoplay = false;
-  const src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(piece.yt) + "?rel=0&modestbranding=1&playsinline=1" + play;
+  const src = "https://www.youtube.com/embed/" + encodeURIComponent(piece.yt) + "?rel=0&modestbranding=1&playsinline=1" + play;
   view.innerHTML =
     '<div class="stage-wrap">' +
-    '<div class="stage"><iframe src="' + src + '" title="' + esc(piece.zh) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>' +
+    '<div class="stage"><iframe src="' + src + '" title="' + esc(piece.zh) + '" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>' +
     '<p class="rec">' + esc(piece.en) + " · " + esc(piece.rec) + "</p>" +
     (piece.hint ? '<p class="hint">' + esc(piece.hint) + "</p>" : "") +
     '<div class="pager"><div class="siblings">' +
