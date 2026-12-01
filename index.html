@@ -177,7 +177,7 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    min-height: 156px;
+    min-height: 176px;
     padding: 16px 16px 14px;
     background: var(--paper-2);
     border: 1px solid var(--line);
@@ -190,17 +190,39 @@
   .card .kicker {
     font-family: "Palatino Linotype", Palatino, serif;
     font-size: 13px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: 0.04em;
     color: var(--tone, var(--cinnabar));
   }
   .card strong {
     font-family: "Palatino Linotype", Palatino, "Songti SC", "SimSun", serif;
-    font-size: 28px;
+    font-size: 22px;
     font-weight: 600;
-    line-height: 1.1;
+    line-height: 1.3;
   }
   .card em { font-style: normal; color: var(--muted); font-size: 14px; margin-top: auto; }
+  .card em .form {
+    font-family: "Palatino Linotype", Palatino, serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tone, var(--cinnabar));
+  }
+  .lesson-head { margin: 0 0 18px; }
+  .lesson-head .kicker {
+    margin: 0;
+    font-family: "Palatino Linotype", Palatino, serif;
+    letter-spacing: 0.08em;
+    color: var(--cinnabar);
+    font-size: 13px;
+  }
+  .lesson-head h1 {
+    margin: 4px 0;
+    font-family: "Palatino Linotype", Palatino, "Songti SC", "SimSun", serif;
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .lesson-head p { margin: 0; color: var(--muted); }
+  .rail button .label { display: block; min-width: 0; line-height: 1.35; }
   .pieces { display: flex; flex-direction: column; gap: 10px; }
   .piece {
     display: grid;
@@ -330,7 +352,7 @@
       <div class="tools">
         <select id="jump" aria-label="跳到某一课"></select>
         <div class="search">
-          <input id="q" type="search" placeholder="搜索曲名" autocomplete="off" aria-label="搜索曲名">
+          <input id="q" type="search" placeholder="搜索课名或曲名" autocomplete="off" aria-label="搜索课名或曲名">
           <div class="hits" id="hits" hidden></div>
         </div>
       </div>
@@ -341,106 +363,107 @@
 <script id="catalog" type="application/json">
 {
   "lessons": [
-    {"id":1,"form":"Prelude","formZh":"前奏曲","pieces":[
+    {"id":1,"title":"息息相關","form":"Prelude","formZh":"前奏曲","pieces":[
       {"n":1,"en":"Bach 846","zh":"巴赫《C大调前奏曲》（BWV 846）","yt":"gVah1cr3pU0","rec":"Lang Lang，平均律第一首前奏曲"},
       {"n":2,"en":"Bach 999","zh":"巴赫《c小调前奏曲》（BWV 999）","yt":"FnpaMm_2QYc","rec":"David Tayler，琉特琴"},
       {"n":3,"en":"Bach 927","zh":"巴赫《d小调前奏曲》（BWV 927）","yt":"vLmVOgifuKg","rec":"钢琴，BWV 927","hint":"清单写的是 d 小调，目录号 BWV 927 实际是 F 大调小前奏曲。这里按目录号播放。"}
     ]},
-    {"id":2,"form":"Sonata","formZh":"奏鸣曲","pieces":[
+    {"id":2,"title":"天敵","form":"Sonata","formZh":"奏鸣曲","pieces":[
       {"n":1,"en":"Beethoven Op. 49 No. 2 I","zh":"贝多芬《G大调第20号钢琴奏鸣曲》第1乐章","yt":"IMFoMl8z5nY","rec":"第1乐章 Allegro, ma non troppo"},
       {"n":2,"en":"Mozart K. 545 I","zh":"莫扎特《C大调第16号钢琴奏鸣曲》第1乐章","yt":"4xeAsc6m35w","rec":"郎朗，Allegro"}
     ]},
-    {"id":3,"form":"Rondo","formZh":"回旋曲","pieces":[
+    {"id":3,"title":"分道揚鑣","form":"Rondo","formZh":"回旋曲","pieces":[
       {"n":1,"en":"Beethoven Op. 51 No. 1","zh":"贝多芬《C大调回旋曲》（Op. 51 No. 1）","yt":"-hde6-oAorQ","rec":"Sviatoslav Richter"},
       {"n":2,"en":"Mozart K. 485","zh":"莫扎特《D大调回旋曲》（K. 485）","yt":"6fKltTkayOE","rec":"Vadim Chaimovich"}
     ]},
-    {"id":4,"form":"March","formZh":"进行曲","pieces":[
+    {"id":4,"title":"關鍵意見領袖","form":"March","formZh":"进行曲","pieces":[
       {"n":1,"en":"Tchaikovsky - Nutcracker Marche","zh":"柴可夫斯基《胡桃夹子组曲》：进行曲","yt":"h1j5IxOPXdY","rec":"The Nutcracker — Marche"},
       {"n":2,"en":"J. Strauss I - Radetzky March","zh":"老约翰·施特劳斯《拉德斯基进行曲》","yt":"eab_eFtTKFs","rec":"Johann Strauss Sr."}
     ]},
-    {"id":5,"form":"Gavotte","formZh":"加沃特舞曲","pieces":[
+    {"id":5,"title":"知識工程","form":"Gavotte","formZh":"加沃特舞曲","pieces":[
       {"n":1,"en":"Bach - BWV 816 IV","zh":"巴赫《法国组曲第5号》：加沃特舞曲","yt":"ffZnrJpQmZY","rec":"Emil Gilels"},
       {"n":2,"en":"Gossec - Gavotte in D Major","zh":"戈塞克《D大调加沃特舞曲》","yt":"QdWQcjyF-cA","rec":"Gossec, Gavotte in D major"}
     ]},
-    {"id":6,"form":"Aria","formZh":"咏叹调","pieces":[
+    {"id":6,"title":"斗轉星移","form":"Aria","formZh":"咏叹调","pieces":[
       {"n":1,"en":"Bach - Goldberg 988 Aria","zh":"巴赫《哥德堡变奏曲》：咏叹调","yt":"55hk75OgWDg","rec":"郎朗，Aria"},
       {"n":2,"en":"Chopin Op. 9 No. 2","zh":"肖邦《降E大调夜曲》（Op. 9 No. 2）","yt":"Nu48Z45ibxQ","rec":"Arthur Rubinstein"}
     ]},
-    {"id":7,"form":"Concerto","formZh":"协奏曲","pieces":[
+    {"id":7,"title":"清通之趣","form":"Concerto","formZh":"协奏曲","pieces":[
       {"n":1,"en":"Vivaldi - Four Seasons \"Spring\" I","zh":"维瓦尔第《四季·春》第1乐章","yt":"e3nSvIiBNFo","rec":"Spring，第1乐章"},
       {"n":2,"en":"Mozart Piano Concerto No. 21 II","zh":"莫扎特《第21号钢琴协奏曲》第2乐章","yt":"df-eLzao63I","rec":"Piano Concerto No. 21，Andante"}
     ]},
-    {"id":8,"form":"March","formZh":"进行曲","pieces":[
+    {"id":8,"title":"時間空間","form":"March","formZh":"进行曲","pieces":[
       {"n":1,"en":"Tchaikovsky - Nutcracker Marche","zh":"柴可夫斯基《胡桃夹子组曲》：进行曲","yt":"h1j5IxOPXdY","rec":"The Nutcracker — Marche"},
       {"n":2,"en":"Sousa - The Stars and Stripes Forever","zh":"苏萨《星条旗永不落》","yt":"a-7XWhyvIpE","rec":"美国海军陆战队乐队"}
     ]},
-    {"id":9,"form":"Sonata","formZh":"奏鸣曲","pieces":[
+    {"id":9,"title":"重新振作","form":"Sonata","formZh":"奏鸣曲","pieces":[
       {"n":1,"en":"Beethoven No. 23 I (Op. 57)","zh":"贝多芬《第23号钢琴奏鸣曲“热情”》第1乐章","yt":"3rCP2kxRfys","rec":"Appassionata，第1乐章"},
       {"n":2,"en":"Mozart K. 310 I","zh":"莫扎特《a小调第8号钢琴奏鸣曲》第1乐章","yt":"n68f_Oh2N1k","rec":"K. 310，第1乐章"}
     ]},
-    {"id":10,"form":"Aria","formZh":"咏叹调","pieces":[
+    {"id":10,"title":"絕對真理","form":"Aria","formZh":"咏叹调","pieces":[
       {"n":1,"en":"Bach - Goldberg 988 Aria","zh":"巴赫《哥德堡变奏曲》：咏叹调","yt":"55hk75OgWDg","rec":"郎朗，Aria"},
       {"n":2,"en":"Chopin Op. 9 No. 2","zh":"肖邦《降E大调夜曲》（Op. 9 No. 2）","yt":"Nu48Z45ibxQ","rec":"Arthur Rubinstein"},
       {"n":3,"en":"Debussy - Clair de Lune","zh":"德彪西《月光》","yt":"WNcsUNKlAKw","rec":"Clair de Lune"}
     ]},
-    {"id":11,"form":"Concerto","formZh":"协奏曲","pieces":[
+    {"id":11,"title":"心靈光波","form":"Concerto","formZh":"协奏曲","pieces":[
       {"n":1,"en":"Mozart Piano Concerto No. 21 Andante","zh":"莫扎特《第21号钢琴协奏曲》第2乐章（行板）","yt":"df-eLzao63I","rec":"Piano Concerto No. 21，Andante"},
       {"n":2,"en":"Vivaldi RV 293 Autumn I","zh":"维瓦尔第《四季·秋》第1乐章","yt":"48JIpAQXbzc","rec":"L'autunno，第1乐章 Allegro"},
       {"n":3,"en":"Edward Elgar - Enigma Variations Nimrod","zh":"埃尔加《谜语变奏曲》第9变奏《猎人》","yt":"sUgoBb8m1eE","rec":"Nimrod"}
     ]},
-    {"id":12,"form":"Symphony","formZh":"交响曲","pieces":[
+    {"id":12,"title":"生活與生命","form":"Symphony","formZh":"交响曲","pieces":[
       {"n":1,"en":"Beethoven - Symphony No. 6 Pastoral I","zh":"贝多芬《第六“田园”交响曲》第1乐章","yt":"m81VOP6dEV8","rec":"Paavo Järvi，第1乐章"},
       {"n":2,"en":"Tchaikovsky Sym No. 1 II","zh":"柴可夫斯基《第一交响曲“冬日白日梦”》第2乐章","yt":"1nLFvAhXXZ8","rec":"Dima Slobodeniouk，第2乐章"}
     ]},
-    {"id":13,"form":"Concerto","formZh":"协奏曲","pieces":[
+    {"id":13,"title":"環境信息","form":"Concerto","formZh":"协奏曲","pieces":[
       {"n":1,"en":"Brahms - Hungarian Dance No. 5","zh":"勃拉姆斯《匈牙利舞曲第5号》","yt":"Nzo3atXtm54","rec":"匈牙利布达佩斯交响乐团"},
       {"n":2,"en":"Bach BWV 1043 I","zh":"巴赫《d小调双小提琴协奏曲》第1乐章","yt":"ILKJcsET-NM","rec":"Netherlands Bach Society","hint":"这段是双小提琴协奏曲全曲，开头就是第1乐章。"},
       {"n":3,"en":"Mozart K. 448 I","zh":"莫扎特《D大调双钢琴奏鸣曲》第1乐章","yt":"VIItKRaP2vc","rec":"Lucas & Arthur Jussen","hint":"这段是双钢琴奏鸣曲全曲，开头就是第1乐章。"}
     ]},
-    {"id":14,"form":"Rondo","formZh":"回旋曲","pieces":[
+    {"id":14,"title":"實踐方向","form":"Rondo","formZh":"回旋曲","pieces":[
       {"n":1,"en":"Beethoven Op. 13 III","zh":"贝多芬《第8号钢琴奏鸣曲“悲怆”》第3乐章（回旋曲）","yt":"Ifj8dwuAzAQ","rec":"Pathétique，第3乐章"},
       {"n":2,"en":"Mozart K. 311 Rondo III","zh":"莫扎特《第9号钢琴奏鸣曲》第3乐章（回旋曲）","yt":"5RkcQAjAhe4","rec":"K. 311，第3乐章"}
     ]},
-    {"id":15,"form":"Gavotte","formZh":"加沃特舞曲","pieces":[
+    {"id":15,"title":"心電感應的默契","form":"Gavotte","formZh":"加沃特舞曲","pieces":[
       {"n":1,"en":"Bach - BWV 816 IV Gavotte","zh":"巴赫《法国组曲第5号》：加沃特舞曲","yt":"ffZnrJpQmZY","rec":"Emil Gilels"},
       {"n":2,"en":"Gossec - Gavotte in D Major","zh":"戈塞克《D大调加沃特舞曲》","yt":"QdWQcjyF-cA","rec":"Gossec, Gavotte in D major"},
       {"n":3,"en":"Prokofiev - Symphony No. 1 Op. 25 III Gavotte","zh":"普罗科菲耶夫《第一“古典”交响曲》第3乐章","yt":"zxaEb6Mjbfo","rec":"Classical Symphony，Gavotte"}
     ]},
-    {"id":16,"form":"Prelude","formZh":"前奏曲","pieces":[
+    {"id":16,"title":"心的錦囊","form":"Prelude","formZh":"前奏曲","pieces":[
       {"n":1,"en":"Bach BWV 846","zh":"巴赫《C大调前奏曲》（BWV 846）","yt":"gVah1cr3pU0","rec":"Lang Lang，平均律第一首前奏曲"},
       {"n":2,"en":"Debussy - Prelude Book I - VIII","zh":"德彪西《亚麻色头发的少女》（前奏曲VIII）","yt":"MswHKA4dako","rec":"Michelangeli"},
       {"n":3,"en":"Chopin Op. 28 No. 15 Raindrop","zh":"肖邦《雨滴前奏曲》（Op. 28 No. 15）","yt":"HVau-JRGirg","rec":"Raindrop Prelude"}
     ]},
-    {"id":17,"form":"March","formZh":"进行曲","pieces":[
+    {"id":17,"title":"效法自然","form":"March","formZh":"进行曲","pieces":[
       {"n":1,"en":"Schubert - Op. 51 No. 1","zh":"舒伯特《D大调军队进行曲》（Op. 51 No. 1）","yt":"uwfMGRCnc7Y","rec":"郎朗、巴伦博伊姆"},
       {"n":2,"en":"Tchaikovsky - Nutcracker - March","zh":"柴可夫斯基《胡桃夹子组曲》：进行曲","yt":"h1j5IxOPXdY","rec":"The Nutcracker — Marche"},
       {"n":3,"en":"Edward Elgar - Pomp and Circumstance No. 4","zh":"埃尔加《威风堂堂进行曲》第4号","yt":"_5clRHSbiFw","rec":"BBC Proms"}
     ]},
-    {"id":18,"form":"Aria","formZh":"咏叹调","pieces":[
+    {"id":18,"title":"存活價值","form":"Aria","formZh":"咏叹调","pieces":[
       {"n":1,"en":"Bach - 988 Aria","zh":"巴赫《哥德堡变奏曲》：咏叹调","yt":"55hk75OgWDg","rec":"郎朗，Aria"},
       {"n":2,"en":"Schumann - Op. 15 No. 1","zh":"舒曼《童年情景》第1首《异国和异国的人们》","yt":"InA4womSarQ","rec":"Vladimir Horowitz"},
       {"n":3,"en":"Handel HWV 430 Air with Variations","zh":"亨德尔《快乐的铁匠》（HWV 430 变奏曲）","yt":"kI-phqjV3TY","rec":"The Harmonious Blacksmith"}
     ]},
-    {"id":19,"form":"Rondo","formZh":"回旋曲","pieces":[
+    {"id":19,"title":"甘甜糖果","form":"Rondo","formZh":"回旋曲","pieces":[
       {"n":1,"en":"Mozart K. 331 III","zh":"莫扎特《A大调第11号钢琴奏鸣曲》第3乐章（土耳其进行曲）","yt":"n2Tru4Qa3pc","rec":"李云迪"},
       {"n":2,"en":"Beethoven - Für Elise","zh":"贝多芬《致爱丽丝》（WoO 59）","yt":"wfF0zHeU3Zs","rec":"Für Elise"},
       {"n":3,"en":"Haydn Hob XV:25 III Rondo","zh":"海顿《第39号钢琴三重奏“吉普赛回旋曲”》第3乐章","yt":"7epNJXQ_Q2Y","rec":"Rondo all'ongarese"}
     ]},
-    {"id":21,"form":"Sonata","formZh":"奏鸣曲","pieces":[
+    {"id":20,"title":"昆蟲夥伴","pieces":[]},
+    {"id":21,"title":"策略人生","form":"Sonata","formZh":"奏鸣曲","pieces":[
       {"n":1,"en":"Beethoven Op. 13 II","zh":"贝多芬《第8号钢琴奏鸣曲“悲怆”》第2乐章（如歌慢板）","yt":"vGq3-Fi_zQY","rec":"Daniel Barenboim"},
       {"n":2,"en":"Mozart K. 310 III","zh":"莫扎特《a小调第8号钢琴奏鸣曲》第3乐章（急板）","yt":"5ffHnJ6wbqc","rec":"K. 310，第3乐章 Presto"},
       {"n":3,"en":"Schubert D. 959 I","zh":"舒伯特《A大调第20号钢琴奏鸣曲》第1乐章","yt":"aGTSuxWMS3E","rec":"D. 959，第1乐章"}
     ]},
-    {"id":22,"form":"Concerto","formZh":"协奏曲","pieces":[
+    {"id":22,"title":"交響樂的同步節奏","form":"Concerto","formZh":"协奏曲","pieces":[
       {"n":1,"en":"Brahms - Hungarian Dance No. 5","zh":"勃拉姆斯《匈牙利舞曲第5号》","yt":"Nzo3atXtm54","rec":"匈牙利布达佩斯交响乐团"},
       {"n":2,"en":"Bach BWV 1043 I","zh":"巴赫《d小调双小提琴协奏曲》第1乐章","yt":"ILKJcsET-NM","rec":"Netherlands Bach Society","hint":"这段是双小提琴协奏曲全曲，开头就是第1乐章。"},
       {"n":3,"en":"Tchaikovsky - 1812 Overture","zh":"柴可夫斯基《1812序曲》（原涂改莫扎特448）","yt":"VbxgYlcNxE8","rec":"1812 Overture"}
     ]},
-    {"id":23,"form":"Symphony","formZh":"交响曲","pieces":[
+    {"id":23,"title":"止於至善","form":"Symphony","formZh":"交响曲","pieces":[
       {"n":1,"en":"Beethoven Symphony No. 9 IV","zh":"贝多芬《第九交响曲“合唱”》第4乐章（欢乐颂）","yt":"cep8Ru4TL4k","rec":"Paavo Järvi，第4乐章"},
       {"n":2,"en":"Dvorak Sym No. 9","zh":"德沃夏克《第九交响曲“自新大陆”》","yt":"jOofzffyDSA","rec":"hr-Sinfonieorchester，全曲"}
     ]},
-    {"id":24,"form":"Sonata","formZh":"奏鸣曲","pieces":[
+    {"id":24,"title":"實現自我","form":"Sonata","formZh":"奏鸣曲","pieces":[
       {"n":1,"en":"Beethoven Op. 57 III","zh":"贝多芬《第23号钢琴奏鸣曲“热情”》第3乐章","yt":"efA1S8hyBms","rec":"郎朗，第3乐章"},
       {"n":2,"en":"Beethoven Op. 53 I","zh":"贝多芬《第21号钢琴奏鸣曲“华德斯坦”》第1乐章","yt":"G7Aj7EkefGQ","rec":"Waldstein，第1乐章"},
       {"n":3,"en":"Mozart K. 457 I","zh":"莫扎特《c小调第14号钢琴奏鸣曲》第1乐章","yt":"-jH8HQOSfIc","rec":"李云迪，第1乐章"}
@@ -473,6 +496,10 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
+}
+function lessonMeta(lesson) {
+  if (!lesson.form) return "清单里没有曲子";
+  return esc(lesson.form) + " · " + esc(lesson.formZh) + " · " + lesson.pieces.length + " 首";
 }
 function lessonById(id) { return lessons.find((l) => l.id === id); }
 function flat() {
@@ -510,7 +537,7 @@ function renderRail(state) {
     '<div class="brand"><b>音乐清单</b><span>' + lessons.length + " 课 · 点课名即可跳转</span></div>" +
     lessons.map((l) =>
       '<button type="button" data-go="' + l.id + '"' + (l.id === current ? ' class="active"' : "") + ">" +
-      '<span class="no">' + l.id + "</span><span>" + esc(l.formZh) + "<small>" + esc(l.form) + " · " + l.pieces.length + " 首</small></span></button>"
+      '<span class="no">' + l.id + '</span><span class="label">' + esc(l.title) + "<small>" + lessonMeta(l) + "</small></span></button>"
     ).join("");
 }
 function renderTop(state) {
@@ -523,27 +550,27 @@ function renderTop(state) {
     back.hidden = false;
     back.textContent = "全部课程";
     back.dataset.go = "";
-    crumb.innerHTML = "第 " + state.lesson.id + " 课<span>" + esc(state.lesson.formZh) + " · " + esc(state.lesson.form) + "</span>";
+    crumb.innerHTML = "第 " + state.lesson.id + " 课 · " + esc(state.lesson.title) + (state.lesson.form ? "<span>" + esc(state.lesson.form) + " · " + esc(state.lesson.formZh) + "</span>" : "");
     jump.value = String(state.lesson.id);
-    document.title = "第" + state.lesson.id + "课 · 音乐清单";
+    document.title = "第" + state.lesson.id + "课 " + state.lesson.title + " · 音乐清单";
   } else {
     back.hidden = false;
     back.textContent = "返回曲目";
     back.dataset.go = String(state.lesson.id);
-    crumb.innerHTML = esc(state.piece.zh) + "<span>第 " + state.lesson.id + " 课</span>";
+    crumb.innerHTML = esc(state.piece.zh) + "<span>第 " + state.lesson.id + " 课 · " + esc(state.lesson.title) + "</span>";
     jump.value = String(state.lesson.id);
     document.title = state.piece.zh + " · 音乐清单";
   }
 }
 function renderHome() {
   view.innerHTML =
-    '<p class="lead">按表格的卡片序号选课。清单是第 1–19 课和第 21–24 课，没有第 20 课。左侧或上方都可以直接跳到任意一课。</p>' +
+    '<p class="lead">按课名选课。第 20 课「昆蟲夥伴」清单里没有曲子。左侧或上方都可以直接跳到任意一课。</p>' +
     '<div class="grid">' +
     lessons.map((l) =>
-      '<button class="card" type="button" data-go="' + l.id + '" style="--tone:' + tone[l.form] + '">' +
-      '<span class="kicker">' + esc(l.form) + "</span>" +
-      "<strong>第 " + l.id + " 课</strong>" +
-      "<em>" + esc(l.formZh) + " · " + l.pieces.length + " 首</em></button>"
+      '<button class="card" type="button" data-go="' + l.id + '"' + (l.form ? ' style="--tone:' + tone[l.form] + '"' : "") + ">" +
+      '<span class="kicker">第 ' + l.id + " 课</span>" +
+      "<strong>" + esc(l.title) + "</strong>" +
+      "<em>" + (l.form ? '<span class="form">' + esc(l.form) + "</span> · " + esc(l.formZh) + " · " + l.pieces.length + " 首" : "这一课清单里没有曲子") + "</em></button>"
     ).join("") +
     "</div>";
 }
@@ -551,18 +578,23 @@ function renderLesson(lesson) {
   const idx = lessons.findIndex((l) => l.id === lesson.id);
   const prev = lessons[idx - 1];
   const next = lessons[idx + 1];
-  view.innerHTML =
-    '<div class="pieces">' +
+  const head = '<header class="lesson-head"><p class="kicker">第 ' + lesson.id + ' 课</p><h1>' + esc(lesson.title) + "</h1>" +
+    (lesson.form ? "<p>" + esc(lesson.form) + " · " + esc(lesson.formZh) + "</p>" : "") +
+    "</header>";
+  const body = lesson.pieces.length
+    ? '<div class="pieces">' +
     lesson.pieces.map((p) =>
       '<button class="piece" type="button" data-go="' + lesson.id + "/" + p.n + '" data-play="1">' +
       '<span class="ord">' + p.n + "</span><span><b>" + esc(p.zh) + "</b><small>" + esc(p.en) + "</small>" +
       (p.hint ? '<span class="hint">' + esc(p.hint) + "</span>" : "") +
       '</span><i class="play" aria-hidden="true"></i></button>'
     ).join("") +
-    "</div>" +
+    "</div>"
+    : '<p class="lead">这一课清单里没有曲子</p>';
+  view.innerHTML = head + body +
     '<div class="navrow">' +
-    (prev ? '<button class="ghost" type="button" data-go="' + prev.id + '">上一课 · 第 ' + prev.id + " 课</button>" : "<span></span>") +
-    (next ? '<button class="ghost" type="button" data-go="' + next.id + '">下一课 · 第 ' + next.id + " 课</button>" : "<span></span>") +
+    (prev ? '<button class="ghost" type="button" data-go="' + prev.id + '">上一课 · 第 ' + prev.id + " 课 · " + esc(prev.title) + "</button>" : "<span></span>") +
+    (next ? '<button class="ghost" type="button" data-go="' + next.id + '">下一课 · 第 ' + next.id + " 课 · " + esc(next.title) + "</button>" : "<span></span>") +
     "</div>";
 }
 function renderPiece(lesson, piece) {
@@ -600,23 +632,29 @@ function render() {
 function search(text) {
   const needle = text.trim().toLowerCase();
   if (!needle) { hits.hidden = true; hits.innerHTML = ""; return; }
+  const titleHits = lessons.filter((lesson) => (lesson.title || "").toLowerCase().includes(needle));
   const found = flat().filter(({ lesson, piece }) => {
-    const bag = (lesson.id + " " + lesson.form + " " + lesson.formZh + " " + piece.en + " " + piece.zh).toLowerCase();
+    const bag = (lesson.id + " " + (lesson.title || "") + " " + (lesson.form || "") + " " + (lesson.formZh || "") + " " + piece.en + " " + piece.zh).toLowerCase();
     return bag.includes(needle);
-  }).slice(0, 12);
-  if (!found.length) {
+  });
+  const rows = titleHits.map((lesson) =>
+    '<button type="button" data-go="' + lesson.id + '"><b>' + esc(lesson.title) + "</b><small>第 " + lesson.id + " 课" +
+    (lesson.form ? " · " + esc(lesson.form) + " · " + esc(lesson.formZh) : " · 这一课清单里没有曲子") +
+    "</small></button>"
+  ).concat(found.map(({ lesson, piece }) =>
+    '<button type="button" data-go="' + lesson.id + "/" + piece.n + '" data-play="1"><b>' + esc(piece.zh) + "</b><small>第 " + lesson.id + " 课 · " + esc(lesson.title) + " · " + esc(lesson.formZh) + " · " + esc(piece.en) + "</small></button>"
+  ));
+  if (!rows.length) {
     hits.hidden = false;
     hits.innerHTML = '<button type="button" disabled>没有匹配的曲子</button>';
     return;
   }
   hits.hidden = false;
-  hits.innerHTML = found.map(({ lesson, piece }) =>
-    '<button type="button" data-go="' + lesson.id + "/" + piece.n + '" data-play="1"><b>' + esc(piece.zh) + "</b><small>第 " + lesson.id + " 课 · " + esc(lesson.formZh) + " · " + esc(piece.en) + "</small></button>"
-  ).join("");
+  hits.innerHTML = rows.slice(0, 12).join("");
 }
 
 jump.innerHTML = '<option value="">全部课程</option>' +
-  lessons.map((l) => '<option value="' + l.id + '">第 ' + l.id + " 课 · " + esc(l.formZh) + "</option>").join("");
+  lessons.map((l) => '<option value="' + l.id + '">第 ' + l.id + " 课 · " + esc(l.title) + (l.form ? " · " + esc(l.form) : "") + "</option>").join("");
 
 document.body.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-go]");
