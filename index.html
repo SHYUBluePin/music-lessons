@@ -170,7 +170,7 @@
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
   }
   .card {
@@ -336,6 +336,9 @@
     .view { padding: 18px 14px 48px; }
     .piece { grid-template-columns: 42px 1fr; }
     .piece .play { display: none; }
+  }
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (prefers-reduced-motion: reduce) {
     .card:hover { transform: none; }
