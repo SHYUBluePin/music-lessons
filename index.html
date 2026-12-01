@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音乐清单</title>
+<style>
+  :root {
+    --paper: #f3eee4;
+    --paper-2: #fffdf8;
+    --ink: #221c16;
+    --muted: #6b5f53;
+    --line: #e2d6c6;
+    --cinnabar: #9c341f;
+    --cinnabar-ink: #fff8f4;
+    --rail: #261e18;
+    --rail-2: #34281f;
+    --rail-text: #f4ecdf;
+    --rail-dim: #cbbba6;
+    --gold: #e2c27a;
+    --shadow: 0 10px 30px rgba(60, 40, 20, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 420px at 0% -10%, rgba(255,255,255,.9), transparent 55%),
+      var(--paper);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; }
+  .app {
+    display: grid;
+    grid-template-columns: 248px 1fr;
+    min-height: 100vh;
+  }
+  .rail {
+    background: var(--rail);
+    color: var(--rail-text);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: auto;
+    padding: 22px 14px 28px;
+  }
+  .brand {
+    padding: 4px 10px 16px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    margin-bottom: 12px;
+  }
+  .brand b {
+    display: block;
+    font-family: "Palatino Linotype", Palatino, "Songti SC", "SimSun", serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+  .brand span {
+    display: block;
+    margin-top: 4px;
+    color: var(--rail-dim);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .rail button {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 8px;
+    align-items: center;
+    text-align: left;
+    background: transparent;
+    color: var(--rail-text);
+    border: 0;
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin: 2px 0;
+  }
+  .rail button:hover { background: var(--rail-2); }
+  .rail button.active { background: #4a382b; }
+  .rail button .no {
+    font-family: "Palatino Linotype", Palatino, serif;
+    color: var(--gold);
+    font-size: 16px;
+  }
+  .rail button small {
+    display: block;
+    color: var(--rail-dim);
+    font-size: 12px;
+  }
+  .rail button.active small { color: #f0e2cc; }
+  .main { min-width: 0; }
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 28px;
+    background: rgba(243, 238, 228, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .back, .ghost {
+    border: 1px solid var(--line);
+    background: var(--paper-2);
+    border-radius: 999px;
+    padding: 7px 14px;
+    white-space: nowrap;
+  }
+  .back:hover, .ghost:hover { border-color: #c9b59a; }
+  .back[hidden] { display: none; }
+  .crumb {
+    min-width: 0;
+    font-family: "Palatino Linotype", Palatino, "Songti SC", "SimSun", serif;
+    font-size: 18px;
+  }
+  .crumb span { color: var(--muted); font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 13px; margin-left: 8px; }
+  .tools { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .tools select, .tools input {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 7px 12px;
+    outline: none;
+  }
+  .tools input { width: 180px; }
+  .tools input:focus, .tools select:focus, .back:focus, .ghost:focus, .rail button:focus {
+    outline: 2px solid #c9856a;
+    outline-offset: 1px;
+  }
+  .search { position: relative; }
+  .hits {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    width: 340px;
+    max-height: 360px;
+    overflow: auto;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 6px;
+  }
+  .hits[hidden] { display: none; }
+  .hits button {
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: transparent;
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .hits button:hover { background: #f6efe4; }
+  .hits b { display: block; font-weight: 600; font-size: 14px; }
+  .hits small { color: var(--muted); }
+  .view { padding: 28px 32px 64px; max-width: 1080px; }
+  .lead {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 156px;
+    padding: 16px 16px 14px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--tone, var(--cinnabar));
+    border-radius: 16px;
+    text-align: left;
+    box-shadow: 0 1px 0 rgba(255,255,255,.7) inset;
+  }
+  .card:hover { transform: translateY(-2px); border-color: #d5c4ad; }
+  .card .kicker {
+    font-family: "Palatino Linotype", Palatino, serif;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--tone, var(--cinnabar));
+  }
+  .card strong {
+    font-family: "Palatino Linotype", Palatino, "Songti SC", "SimSun", serif;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  .card em { font-style: normal; color: var(--muted); font-size: 14px; margin-top: auto; }
+  .pieces { display: flex; flex-direction: column; gap: 10px; }
+  .piece {
+    display: grid;
+    grid-template-columns: 52px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+    padding: 14px 16px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .piece:hover { border-color: #c9b59a; }
+  .piece .ord {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #f6efe6;
+    color: var(--cinnabar);
+    font-family: "Palatino Linotype", Palatino, serif;
+    font-size: 18px;
+  }
+  .piece b { display: block; font-size: 16px; font-weight: 650; }
+  .piece small { color: var(--muted); }
+  .play {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--cinnabar);
+    position: relative;
+    flex: none;
+  }
+  .play::after {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 11px;
+    border-style: solid;
+    border-width: 7px 0 7px 11px;
+    border-color: transparent transparent transparent var(--cinnabar-ink);
+  }
+  .hint {
+    margin: 8px 0 0;
+    color: #7a4b1e;
+    font-size: 13px;
+  }
+  .stage-wrap { max-width: 920px; }
+  .stage {
+    position: relative;
+    background: #14110e;
+    border-radius: 16px;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    box-shadow: var(--shadow);
+  }
+  .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .rec { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+  .pager {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 16px;
+  }
+  .siblings { display: flex; flex-wrap: wrap; gap: 8px; }
+  .siblings button, .pager .ghost { border-radius: 999px; }
+  .siblings button {
+    border: 1px solid var(--line);
+    background: var(--paper-2);
+    padding: 7px 12px;
+  }
+  .siblings button.on {
+    background: var(--cinnabar);
+    color: var(--cinnabar-ink);
+    border-color: var(--cinnabar);
+  }
+  .ext {
+    display: inline-block;
+    margin-top: 14px;
+    color: var(--cinnabar);
+    font-size: 14px;
+  }
+  .navrow { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; }
+  @media (max-width: 860px) {
+    .app { display: block; }
+    .rail {
+      position: sticky;
+      top: 0;
+      z-index: 6;
+      height: auto;
+      display: flex;
+      gap: 6px;
+      overflow: auto;
+      padding: 10px;
+    }
+    .brand { display: none; }
+    .rail button {
+      width: auto;
+      grid-template-columns: auto auto;
+      white-space: nowrap;
+      padding: 6px 10px;
+    }
+    .top { flex-wrap: wrap; padding: 12px; }
+    .tools { width: 100%; margin-left: 0; }
+    .tools input { flex: 1; width: auto; }
+    .search { flex: 1; }
+    .hits { width: min(340px, 86vw); }
+    .view { padding: 18px 14px 48px; }
+    .piece { grid-template-columns: 42px 1fr; }
+    .piece .play { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <div class="main">
+    <header class="top">
+      <button class="back" id="back" type="button">返回</button>
+      <div class="crumb" id="crumb"></div>
+      <div class="tools">
+        <select id="jump" aria-label="跳到某一课"></select>
+        <div class="search">
+          <input id="q" type="search" placeholder="搜索曲名" autocomplete="off" aria-label="搜索曲名">
+          <div class="hits" id="hits" hidden></div>
+        </div>
+      </div>
+    </header>
+    <div class="view" id="view"></div>
+  </div>
+</div>
+<script id="catalog" type="application/json">
+{
+  "lessons": [
+    {"id":1,"form":"Prelude","formZh":"前奏曲","pieces":[
+      {"n":1,"en":"Bach 846","zh":"巴赫《C大调前奏曲》（BWV 846）","yt":"gVah1cr3pU0","rec":"Lang Lang，平均律第一首前奏曲"},
+      {"n":2,"en":"Bach 999","zh":"巴赫《c小调前奏曲》（BWV 999）","yt":"FnpaMm_2QYc","rec":"David Tayler，琉特琴"},
+      {"n":3,"en":"Bach 927","zh":"巴赫《d小调前奏曲》（BWV 927）","yt":"vLmVOgifuKg","rec":"钢琴，BWV 927","hint":"清单写的是 d 小调，目录号 BWV 927 实际是 F 大调小前奏曲。这里按目录号播放。"}
+    ]},
+    {"id":2,"form":"Sonata","formZh":"奏鸣曲","pieces":[
+      {"n":1,"en":"Beethoven Op. 49 No. 2 I","zh":"贝多芬《G大调第20号钢琴奏鸣曲》第1乐章","yt":"IMFoMl8z5nY","rec":"第1乐章 Allegro, ma non troppo"},
+      {"n":2,"en":"Mozart K. 545 I","zh":"莫扎特《C大调第16号钢琴奏鸣曲》第1乐章","yt":"4xeAsc6m35w","rec":"郎朗，Allegro"}
+    ]},
+    {"id":3,"form":"Rondo","formZh":"回旋曲","pieces":[
+      {"n":1,"en":"Beethoven Op. 51 No. 1","zh":"贝多芬《C大调回旋曲》（Op. 51 No. 1）","yt":"-hde6-oAorQ","rec":"Sviatoslav Richter"},
+      {"n":2,"en":"Mozart K. 485","zh":"莫扎特《D大调回旋曲》（K. 485）","yt":"6fKltTkayOE","rec":"Vadim Chaimovich"}
+    ]},
+    {"id":4,"form":"March","formZh":"进行曲","pieces":[
+      {"n":1,"en":"Tchaikovsky - Nutcracker Marche","zh":"柴可夫斯基《胡桃夹子组曲》：进行曲","yt":"h1j5IxOPXdY","rec":"The Nutcracker — Marche"},
+      {"n":2,"en":"J. Strauss I - Radetzky March","zh":"老约翰·施特劳斯《拉德斯基进行曲》","yt":"eab_eFtTKFs","rec":"Johann Strauss Sr."}
+    ]},
+    {"id":5,"form":"Gavotte","formZh":"加沃特舞曲","pieces":[
+      {"n":1,"en":"Bach - BWV 816 IV","zh":"巴赫《法国组曲第5号》：加沃特舞曲","yt":"ffZnrJpQmZY","rec":"Emil Gilels"},
+      {"n":2,"en":"Gossec - Gavotte in D Major","zh":"戈塞克《D大调加沃特舞曲》","yt":"QdWQcjyF-cA","rec":"Gossec, Gavotte in D major"}
+    ]},
+    {"id":6,"form":"Aria","formZh":"咏叹调","pieces":[
+      {"n":1,"en":"Bach - Goldberg 988 Aria","zh":"巴赫《哥德堡变奏曲》：咏叹调","yt":"55hk75OgWDg","rec":"郎朗，Aria"},
+      {"n":2,"en":"Chopin Op. 9 No. 2","zh":"肖邦《降E大调夜曲》（Op. 9 No. 2）","yt":"Nu48Z45ibxQ","rec":"Arthur Rubinstein"}
+    ]},
+    {"id":7,"form":"Concerto","formZh":"协奏曲","pieces":[
+      {"n":1,"en":"Vivaldi - Four Seasons \"Spring\" I","zh":"维瓦尔第《四季·春》第1乐章","yt":"e3nSvIiBNFo","rec":"Spring，第1乐章"},
+      {"n":2,"en":"Mozart Piano Concerto No. 21 II","zh":"莫扎特《第21号钢琴协奏曲》第2乐章","yt":"df-eLzao63I","rec":"Piano Concerto No. 21，Andante"}
+    ]},
+    {"id":8,"form":"March","formZh":"进行曲","pieces":[
+      {"n":1,"en":"Tchaikovsky - Nutcracker Marche","zh":"柴可夫斯基《胡桃夹子组曲》：进行曲","yt":"h1j5IxOPXdY","rec":"The Nutcracker — Marche"},
+      {"n":2,"en":"Sousa - The Stars and Stripes Forever","zh":"苏萨《星条旗永不落》","yt":"a-7XWhyvIpE","rec":"美国海军陆战队乐队"}
+    ]},
+    {"id":9,"form":"Sonata","formZh":"奏鸣曲","pieces":[
+      {"n":1,"en":"Beethoven No. 23 I (Op. 57)","zh":"贝多芬《第23号钢琴奏鸣曲“热情”》第1乐章","yt":"3rCP2kxRfys","rec":"Appassionata，第1乐章"},
+      {"n":2,"en":"Mozart K. 310 I","zh":"莫扎特《a小调第8号钢琴奏鸣曲》第1乐章","yt":"n68f_Oh2N1k","rec":"K. 310，第1乐章"}
+    ]},
+    {"id":10,"form":"Aria","formZh":"咏叹调","pieces":[
+      {"n":1,"en":"Bach - Goldberg 988 Aria","zh":"巴赫《哥德堡变奏曲》：咏叹调","yt":"55hk75OgWDg","rec":"郎朗，Aria"},
+      {"n":2,"en":"Chopin Op. 9 No. 2","zh":"肖邦《降E大调夜曲》（Op. 9 No. 2）","yt":"Nu48Z45ibxQ","rec":"Arthur Rubinstein"},
+      {"n":3,"en":"Debussy - Clair de Lune","zh":"德彪西《月光》","yt":"WNcsUNKlAKw","rec":"Clair de Lune"}
+    ]},
+    {"id":11,"form":"Concerto","formZh":"协奏曲","pieces":[
+      {"n":1,"en":"Mozart Piano Concerto No. 21 Andante","zh":"莫扎特《第21号钢琴协奏曲》第2乐章（行板）","yt":"df-eLzao63I","rec":"Piano Concerto No. 21，Andante"},
+      {"n":2,"en":"Vivaldi RV 293 Autumn I","zh":"维瓦尔第《四季·秋》第1乐章","yt":"48JIpAQXbzc","rec":"L'autunno，第1乐章 Allegro"},
+      {"n":3,"en":"Edward Elgar - Enigma Variations Nimrod","zh":"埃尔加《谜语变奏曲》第9变奏《猎人》","yt":"sUgoBb8m1eE","rec":"Nimrod"}
+    ]},
+    {"id":12,"form":"Symphony","formZh":"交响曲","pieces":[
+      {"n":1,"en":"Beethoven - Symphony No. 6 Pastoral I","zh":"贝多芬《第六“田园”交响曲》第1乐章","yt":"m81VOP6dEV8","rec":"Paavo Järvi，第1乐章"},
+      {"n":2,"en":"Tchaikovsky Sym No. 1 II","zh":"柴可夫斯基《第一交响曲“冬日白日梦”》第2乐章","yt":"1nLFvAhXXZ8","rec":"Dima Slobodeniouk，第2乐章"}
+    ]},
+    {"id":13,"form":"Concerto","formZh":"协奏曲","pieces":[
+      {"n":1,"en":"Brahms - Hungarian Dance No. 5","zh":"勃拉姆斯《匈牙利舞曲第5号》","yt":"Nzo3atXtm54","rec":"匈牙利布达佩斯交响乐团"},
+      {"n":2,"en":"Bach BWV 1043 I","zh":"巴赫《d小调双小提琴协奏曲》第1乐章","yt":"ILKJcsET-NM","rec":"Netherlands Bach Society","hint":"这段是双小提琴协奏曲全曲，开头就是第1乐章。"},
+      {"n":3,"en":"Mozart K. 448 I","zh":"莫扎特《D大调双钢琴奏鸣曲》第1乐章","yt":"VIItKRaP2vc","rec":"Lucas & Arthur Jussen","hint":"这段是双钢琴奏鸣曲全曲，开头就是第1乐章。"}
+    ]},
+    {"id":14,"form":"Rondo","formZh":"回旋曲","pieces":[
+      {"n":1,"en":"Beethoven Op. 13 III","zh":"贝多芬《第8号钢琴奏鸣曲“悲怆”》第3乐章（回旋曲）","yt":"Ifj8dwuAzAQ","rec":"Pathétique，第3乐章"},
+      {"n":2,"en":"Mozart K. 311 Rondo III","zh":"莫扎特《第9号钢琴奏鸣曲》第3乐章（回旋曲）","yt":"5RkcQAjAhe4","rec":"K. 311，第3乐章"}
+    ]},
+    {"id":15,"form":"Gavotte","formZh":"加沃特舞曲","pieces":[
+      {"n":1,"en":"Bach - BWV 816 IV Gavotte","zh":"巴赫《法国组曲第5号》：加沃特舞曲","yt":"ffZnrJpQmZY","rec":"Emil Gilels"},
+      {"n":2,"en":"Gossec - Gavotte in D Major","zh":"戈塞克《D大调加沃特舞曲》","yt":"QdWQcjyF-cA","rec":"Gossec, Gavotte in D major"},
+      {"n":3,"en":"Prokofiev - Symphony No. 1 Op. 25 III Gavotte","zh":"普罗科菲耶夫《第一“古典”交响曲》第3乐章","yt":"zxaEb6Mjbfo","rec":"Classical Symphony，Gavotte"}
+    ]},
+    {"id":16,"form":"Prelude","formZh":"前奏曲","pieces":[
+      {"n":1,"en":"Bach BWV 846","zh":"巴赫《C大调前奏曲》（BWV 846）","yt":"gVah1cr3pU0","rec":"Lang Lang，平均律第一首前奏曲"},
+      {"n":2,"en":"Debussy - Prelude Book I - VIII","zh":"德彪西《亚麻色头发的少女》（前奏曲VIII）","yt":"MswHKA4dako","rec":"Michelangeli"},
+      {"n":3,"en":"Chopin Op. 28 No. 15 Raindrop","zh":"肖邦《雨滴前奏曲》（Op. 28 No. 15）","yt":"HVau-JRGirg","rec":"Raindrop Prelude"}
+    ]},
+    {"id":17,"form":"March","formZh":"进行曲","pieces":[
+      {"n":1,"en":"Schubert - Op. 51 No. 1","zh":"舒伯特《D大调军队进行曲》（Op. 51 No. 1）","yt":"uwfMGRCnc7Y","rec":"郎朗、巴伦博伊姆"},
+      {"n":2,"en":"Tchaikovsky - Nutcracker - March","zh":"柴可夫斯基《胡桃夹子组曲》：进行曲","yt":"h1j5IxOPXdY","rec":"The Nutcracker — Marche"},
+      {"n":3,"en":"Edward Elgar - Pomp and Circumstance No. 4","zh":"埃尔加《威风堂堂进行曲》第4号","yt":"_5clRHSbiFw","rec":"BBC Proms"}
+    ]},
+    {"id":18,"form":"Aria","formZh":"咏叹调","pieces":[
+      {"n":1,"en":"Bach - 988 Aria","zh":"巴赫《哥德堡变奏曲》：咏叹调","yt":"55hk75OgWDg","rec":"郎朗，Aria"},
+      {"n":2,"en":"Schumann - Op. 15 No. 1","zh":"舒曼《童年情景》第1首《异国和异国的人们》","yt":"InA4womSarQ","rec":"Vladimir Horowitz"},
+      {"n":3,"en":"Handel HWV 430 Air with Variations","zh":"亨德尔《快乐的铁匠》（HWV 430 变奏曲）","yt":"kI-phqjV3TY","rec":"The Harmonious Blacksmith"}
+    ]},
+    {"id":19,"form":"Rondo","formZh":"回旋曲","pieces":[
+      {"n":1,"en":"Mozart K. 331 III","zh":"莫扎特《A大调第11号钢琴奏鸣曲》第3乐章（土耳其进行曲）","yt":"n2Tru4Qa3pc","rec":"李云迪"},
+      {"n":2,"en":"Beethoven - Für Elise","zh":"贝多芬《致爱丽丝》（WoO 59）","yt":"wfF0zHeU3Zs","rec":"Für Elise"},
+      {"n":3,"en":"Haydn Hob XV:25 III Rondo","zh":"海顿《第39号钢琴三重奏“吉普赛回旋曲”》第3乐章","yt":"7epNJXQ_Q2Y","rec":"Rondo all'ongarese"}
+    ]},
+    {"id":21,"form":"Sonata","formZh":"奏鸣曲","pieces":[
+      {"n":1,"en":"Beethoven Op. 13 II","zh":"贝多芬《第8号钢琴奏鸣曲“悲怆”》第2乐章（如歌慢板）","yt":"vGq3-Fi_zQY","rec":"Daniel Barenboim"},
+      {"n":2,"en":"Mozart K. 310 III","zh":"莫扎特《a小调第8号钢琴奏鸣曲》第3乐章（急板）","yt":"5ffHnJ6wbqc","rec":"K. 310，第3乐章 Presto"},
+      {"n":3,"en":"Schubert D. 959 I","zh":"舒伯特《A大调第20号钢琴奏鸣曲》第1乐章","yt":"aGTSuxWMS3E","rec":"D. 959，第1乐章"}
+    ]},
+    {"id":22,"form":"Concerto","formZh":"协奏曲","pieces":[
+      {"n":1,"en":"Brahms - Hungarian Dance No. 5","zh":"勃拉姆斯《匈牙利舞曲第5号》","yt":"Nzo3atXtm54","rec":"匈牙利布达佩斯交响乐团"},
+      {"n":2,"en":"Bach BWV 1043 I","zh":"巴赫《d小调双小提琴协奏曲》第1乐章","yt":"ILKJcsET-NM","rec":"Netherlands Bach Society","hint":"这段是双小提琴协奏曲全曲，开头就是第1乐章。"},
+      {"n":3,"en":"Tchaikovsky - 1812 Overture","zh":"柴可夫斯基《1812序曲》（原涂改莫扎特448）","yt":"VbxgYlcNxE8","rec":"1812 Overture"}
+    ]},
+    {"id":23,"form":"Symphony","formZh":"交响曲","pieces":[
+      {"n":1,"en":"Beethoven Symphony No. 9 IV","zh":"贝多芬《第九交响曲“合唱”》第4乐章（欢乐颂）","yt":"cep8Ru4TL4k","rec":"Paavo Järvi，第4乐章"},
+      {"n":2,"en":"Dvorak Sym No. 9","zh":"德沃夏克《第九交响曲“自新大陆”》","yt":"jOofzffyDSA","rec":"hr-Sinfonieorchester，全曲"}
+    ]},
+    {"id":24,"form":"Sonata","formZh":"奏鸣曲","pieces":[
+      {"n":1,"en":"Beethoven Op. 57 III","zh":"贝多芬《第23号钢琴奏鸣曲“热情”》第3乐章","yt":"efA1S8hyBms","rec":"郎朗，第3乐章"},
+      {"n":2,"en":"Beethoven Op. 53 I","zh":"贝多芬《第21号钢琴奏鸣曲“华德斯坦”》第1乐章","yt":"G7Aj7EkefGQ","rec":"Waldstein，第1乐章"},
+      {"n":3,"en":"Mozart K. 457 I","zh":"莫扎特《c小调第14号钢琴奏鸣曲》第1乐章","yt":"-jH8HQOSfIc","rec":"李云迪，第1乐章"}
+    ]}
+  ]
+}
+</script>
+<script>
+const lessons = JSON.parse(document.getElementById("catalog").textContent).lessons;
+const tone = {
+  Prelude: "#8a4b32",
+  Sonata: "#3d5168",
+  Rondo: "#7a4038",
+  March: "#3c5a48",
+  Gavotte: "#5d4868",
+  Aria: "#8d3d4a",
+  Concerto: "#3c5562",
+  Symphony: "#6a5430"
+};
+const rail = document.getElementById("rail");
+const view = document.getElementById("view");
+const crumb = document.getElementById("crumb");
+const back = document.getElementById("back");
+const jump = document.getElementById("jump");
+const q = document.getElementById("q");
+const hits = document.getElementById("hits");
+let autoplay = false;
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+function lessonById(id) { return lessons.find((l) => l.id === id); }
+function flat() {
+  const list = [];
+  lessons.forEach((lesson) => lesson.pieces.forEach((piece) => list.push({ lesson, piece })));
+  return list;
+}
+function parse() {
+  const raw = location.hash.replace(/^#/, "");
+  const m = raw.match(/^(\d+)(?:\/(\d+))?$/);
+  if (!m) return { view: "home" };
+  const lesson = lessonById(Number(m[1]));
+  if (!lesson) return { view: "home" };
+  if (!m[2]) return { view: "lesson", lesson };
+  const piece = lesson.pieces.find((p) => p.n === Number(m[2]));
+  if (!piece) return { view: "lesson", lesson };
+  return { view: "piece", lesson, piece };
+}
+function go(hash, play) {
+  autoplay = !!play;
+  if (location.hash === "#" + hash || (hash === "" && (location.hash === "" || location.hash === "#"))) {
+    render();
+    return;
+  }
+  location.hash = hash;
+}
+function neighbors(lesson, piece) {
+  const list = flat();
+  const i = list.findIndex((x) => x.lesson.id === lesson.id && x.piece.n === piece.n);
+  return { prev: list[i - 1], next: list[i + 1] };
+}
+function renderRail(state) {
+  const current = state.lesson ? state.lesson.id : null;
+  rail.innerHTML =
+    '<div class="brand"><b>音乐清单</b><span>' + lessons.length + " 课 · 点课名即可跳转</span></div>" +
+    lessons.map((l) =>
+      '<button type="button" data-go="' + l.id + '"' + (l.id === current ? ' class="active"' : "") + ">" +
+      '<span class="no">' + l.id + "</span><span>" + esc(l.formZh) + "<small>" + esc(l.form) + " · " + l.pieces.length + " 首</small></span></button>"
+    ).join("");
+}
+function renderTop(state) {
+  if (state.view === "home") {
+    back.hidden = true;
+    crumb.innerHTML = "全部课程<span>选择一课，再点曲子播放</span>";
+    jump.value = "";
+    document.title = "音乐清单";
+  } else if (state.view === "lesson") {
+    back.hidden = false;
+    back.textContent = "全部课程";
+    back.dataset.go = "";
+    crumb.innerHTML = "第 " + state.lesson.id + " 课<span>" + esc(state.lesson.formZh) + " · " + esc(state.lesson.form) + "</span>";
+    jump.value = String(state.lesson.id);
+    document.title = "第" + state.lesson.id + "课 · 音乐清单";
+  } else {
+    back.hidden = false;
+    back.textContent = "返回曲目";
+    back.dataset.go = String(state.lesson.id);
+    crumb.innerHTML = esc(state.piece.zh) + "<span>第 " + state.lesson.id + " 课</span>";
+    jump.value = String(state.lesson.id);
+    document.title = state.piece.zh + " · 音乐清单";
+  }
+}
+function renderHome() {
+  view.innerHTML =
+    '<p class="lead">按表格的卡片序号选课。清单是第 1–19 课和第 21–24 课，没有第 20 课。左侧或上方都可以直接跳到任意一课。</p>' +
+    '<div class="grid">' +
+    lessons.map((l) =>
+      '<button class="card" type="button" data-go="' + l.id + '" style="--tone:' + tone[l.form] + '">' +
+      '<span class="kicker">' + esc(l.form) + "</span>" +
+      "<strong>第 " + l.id + " 课</strong>" +
+      "<em>" + esc(l.formZh) + " · " + l.pieces.length + " 首</em></button>"
+    ).join("") +
+    "</div>";
+}
+function renderLesson(lesson) {
+  const idx = lessons.findIndex((l) => l.id === lesson.id);
+  const prev = lessons[idx - 1];
+  const next = lessons[idx + 1];
+  view.innerHTML =
+    '<div class="pieces">' +
+    lesson.pieces.map((p) =>
+      '<button class="piece" type="button" data-go="' + lesson.id + "/" + p.n + '" data-play="1">' +
+      '<span class="ord">' + p.n + "</span><span><b>" + esc(p.zh) + "</b><small>" + esc(p.en) + "</small>" +
+      (p.hint ? '<span class="hint">' + esc(p.hint) + "</span>" : "") +
+      '</span><i class="play" aria-hidden="true"></i></button>'
+    ).join("") +
+    "</div>" +
+    '<div class="navrow">' +
+    (prev ? '<button class="ghost" type="button" data-go="' + prev.id + '">上一课 · 第 ' + prev.id + " 课</button>" : "<span></span>") +
+    (next ? '<button class="ghost" type="button" data-go="' + next.id + '">下一课 · 第 ' + next.id + " 课</button>" : "<span></span>") +
+    "</div>";
+}
+function renderPiece(lesson, piece) {
+  const nb = neighbors(lesson, piece);
+  const play = autoplay ? "&autoplay=1" : "";
+  autoplay = false;
+  const src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(piece.yt) + "?rel=0&modestbranding=1&playsinline=1" + play;
+  view.innerHTML =
+    '<div class="stage-wrap">' +
+    '<div class="stage"><iframe src="' + src + '" title="' + esc(piece.zh) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>' +
+    '<p class="rec">' + esc(piece.en) + " · " + esc(piece.rec) + "</p>" +
+    (piece.hint ? '<p class="hint">' + esc(piece.hint) + "</p>" : "") +
+    '<div class="pager"><div class="siblings">' +
+    lesson.pieces.map((p) =>
+      '<button type="button" data-go="' + lesson.id + "/" + p.n + '" data-play="1"' + (p.n === piece.n ? ' class="on"' : "") + ">第 " + p.n + " 首</button>"
+    ).join("") +
+    "</div></div>" +
+    '<div class="navrow">' +
+    (nb.prev ? '<button class="ghost" type="button" data-go="' + nb.prev.lesson.id + "/" + nb.prev.piece.n + '" data-play="1">上一首 · ' + esc(nb.prev.piece.zh) + "</button>" : "<span></span>") +
+    (nb.next ? '<button class="ghost" type="button" data-go="' + nb.next.lesson.id + "/" + nb.next.piece.n + '" data-play="1">下一首 · ' + esc(nb.next.piece.zh) + "</button>" : "<span></span>") +
+    "</div>" +
+    '<a class="ext" href="https://www.youtube.com/watch?v=' + encodeURIComponent(piece.yt) + '" target="_blank" rel="noopener">在 YouTube 打开</a>' +
+    "</div>";
+}
+function render() {
+  const state = parse();
+  renderRail(state);
+  renderTop(state);
+  if (state.view === "home") renderHome();
+  else if (state.view === "lesson") renderLesson(state.lesson);
+  else renderPiece(state.lesson, state.piece);
+  hits.hidden = true;
+  q.value = "";
+}
+function search(text) {
+  const needle = text.trim().toLowerCase();
+  if (!needle) { hits.hidden = true; hits.innerHTML = ""; return; }
+  const found = flat().filter(({ lesson, piece }) => {
+    const bag = (lesson.id + " " + lesson.form + " " + lesson.formZh + " " + piece.en + " " + piece.zh).toLowerCase();
+    return bag.includes(needle);
+  }).slice(0, 12);
+  if (!found.length) {
+    hits.hidden = false;
+    hits.innerHTML = '<button type="button" disabled>没有匹配的曲子</button>';
+    return;
+  }
+  hits.hidden = false;
+  hits.innerHTML = found.map(({ lesson, piece }) =>
+    '<button type="button" data-go="' + lesson.id + "/" + piece.n + '" data-play="1"><b>' + esc(piece.zh) + "</b><small>第 " + lesson.id + " 课 · " + esc(lesson.formZh) + " · " + esc(piece.en) + "</small></button>"
+  ).join("");
+}
+
+jump.innerHTML = '<option value="">全部课程</option>' +
+  lessons.map((l) => '<option value="' + l.id + '">第 ' + l.id + " 课 · " + esc(l.formZh) + "</option>").join("");
+
+document.body.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-go]");
+  if (!btn || btn.disabled) return;
+  go(btn.dataset.go, btn.dataset.play === "1");
+});
+jump.addEventListener("change", () => go(jump.value, false));
+q.addEventListener("input", () => search(q.value));
+q.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { q.value = ""; hits.hidden = true; }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.activeElement !== q) {
+    const state = parse();
+    if (state.view === "piece") go(String(state.lesson.id), false);
+    else if (state.view === "lesson") go("", false);
+  }
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".search")) hits.hidden = true;
+});
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
